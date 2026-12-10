@@ -32,7 +32,7 @@ const externalServices: { name: string; why: string }[] = [
     },
     {
         name: "Anthropic API",
-        why: "Powers Claude-generated content inside a couple of apps — e.g. a language-learning app's free-text lesson generator, using Claude's structured outputs so generated content is schema-validated instead of parsed from free text. Also what runs the scheduled AI news digest task above.",
+        why: "Powers Claude-generated content inside a couple of apps — e.g. a language-learning app's free-text lesson generator, using Claude's structured outputs so generated content is schema-validated instead of parsed from free text.",
     },
     {
         name: "Telegram Bot API",

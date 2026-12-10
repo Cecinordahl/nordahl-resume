@@ -220,21 +220,6 @@ const rawHobbyProjects = [
         },
     },
     {
-        name: "Automated AI News Digest",
-        tagline: "Two scheduled Claude tasks — a daily pulse and a weekly deep dive — that search the web and send me a written AI news summary without me having to go looking for it.",
-        status: "Live",
-        tags: ["Automation", "Claude", "AI"],
-        details: {
-            summary: "Two recurring, cron-scheduled Claude tasks tied to my Claude account, each defined by a schedule plus a standing natural-language prompt describing what to look for, how to judge whether something's worth including, and how to format the output. Every run starts a fresh Claude session with no memory of past runs, so there's no database or persistent state — the instructions are the \"program,\" and Claude re-derives what's new each time by searching live.",
-            highlights: [
-                "Daily AI News Watch runs every morning at 8:00 AM Oslo time, scanning roughly the last 24 hours for notable model/product releases, real research findings, funding or policy news, and creative AI integrations worth trying — and says so in one line on a quiet day instead of padding the summary with minor items.",
-                "Weekly AI Deep Dive runs every Sunday at 8:00 AM Oslo time, splitting the past week into the 3–5 most significant developments (each written up with context and a source link) plus a scannable one-line-each list of everything else.",
-                "Web search spans major tech news outlets, AI lab blogs and announcements (OpenAI, Anthropic, Google DeepMind, Meta AI), arXiv, and communities like Hacker News and AI/ML subreddits.",
-                "Both tasks deliver their output as a Claude message with a push notification, so the summary shows up wherever I'm already checking Claude — no separate feed or dashboard to log into.",
-            ],
-        },
-    },
-    {
         name: "Trivia Arena",
         tagline:
             "I was usually the one building the Kahoot quiz for game night, and Kahoot has no way to generate a quiz automatically by category — I had to write every question and answer myself, which meant I already knew them all and couldn't actually play. Trivia Arena is my own answer to that: a real-time, Jeopardy-style board across 12 categories where teams buzz in, wrong or missed answers open a steal for the other team, and everything syncs live over WebSocket. Today's board runs on a curated 60-question bank; automatic per-category question generation — the actual fix for not being able to play my own game — is next.",
@@ -328,11 +313,12 @@ const rawHobbyProjects = [
     },
     {
         name: "Pocket Phrases",
-        tagline: "I've used Duolingo for years, but it's never had an \"I'm going to Paris next week and need touristy vocab\" mode — and the grammar exercises are often more complexity than I actually want when I just need practice before a trip. Pocket Phrases is my stripped-down alternative: situation-based lessons (restaurant, transport, emergencies, and more) for Spanish, French, and German, built around flashcard drills and simple quizzes rather than grammar drilling. I also used it to try building on top of Claude — when none of the premade categories fit, a free-text box lets you describe your situation and generates a lesson from that instead.",
+        tagline: "I've used Duolingo for years, but it's never had an \"I'm going to Paris next week and need touristy vocab\" mode — and the grammar exercises are often more complexity than I actually want when I just need practice before a trip. Pocket Phrases is my stripped-down alternative: situation-based lessons (restaurant, transport, emergencies, and more) for Spanish, French, and German, built around flashcard drills and simple quizzes rather than grammar drilling. It's also where I try out building on top of Claude: describe any situation or photograph a menu to get a lesson made for it, or practise a short conversation with an AI waiter or receptionist before you're standing in front of a real one.",
         status: "Live",
-        tags: ["React", "TypeScript", "Java", "Spring Boot", "Anthropic API", "Firebase"],
+        tags: ["React", "TypeScript", "Java", "Spring Boot", "Anthropic API", "Firebase", "Docker", "Coolify",
+            "GitHub Actions"],
         githubUrl: "https://github.com/Cecinordahl/pocket-phrases",
-        liveUrl: "https://pocket-phrases.vercel.app",
+        liveUrl: "https://pocket-phrases.cnordahl.com",
         images: [
             "/images/projects/pocket-phrases/pp1.png",
             "/images/projects/pocket-phrases/pp2.png",
@@ -344,17 +330,19 @@ const rawHobbyProjects = [
             "/images/projects/pocket-phrases/pp8.png",
         ],
         details: {
-            summary: "Pick a language and either a premade situation (restaurant, transport, emergencies, and other prebuilt modes) or describe your own; the app returns a short lesson you work through three ways — read, flashcard drill, and quiz — with no accounts, just progress saved locally on your device.",
+            summary: "Pick a language and a situation, or describe your own, and get a short lesson you work through three ways: read, flashcard drill and quiz. Around that sit a spaced-repetition review deck, a day-by-day plan up to a trip's departure date, a two-minute \"right now\" refresh with a big-text cheat sheet, AI roleplay, and XP, levels, streaks and trophies. There are no accounts: all progress stays in the browser.",
             highlights: [
-                "Every lesson — whether sampled from the prebuilt phrase pool, generated by Claude from free text, or shuffled at random — is normalized to the exact same Lesson/Phrase shape on the backend, so the read/drill/quiz screens only ever render one format regardless of where the content came from.",
-                "The free-text generator uses Anthropic's structured outputs (a schema derived from a GeneratedLesson record) rather than prompting for JSON and parsing the response text, so the model's output is validated against a schema at the API level instead of hoping the text comes back parseable.",
-                "If the Claude call errors, gets refused, or the SDK throws for any reason, the backend catches it and serves a prebuilt \"Turist-essensielt\" lesson instead of an error screen, so a flaky AI call never blocks the app mid-use.",
-                "Prebuilt content is a local JSON seed file sampled and shuffled per request rather than a Firestore collection — a deliberate call, since a Firestore round-trip (and the service-account setup it requires just to run locally) added latency and friction for content that barely changes; the sampling service sits behind a small interface so swapping in a Firestore-backed version later is a one-file change.",
-                "An optional Firestore-backed email whitelist can gate the whole app behind a single flag — fully implemented, off by default, and explicitly documented as a soft privacy gate rather than real authentication, since anyone who knows a whitelisted email could still type it in.",
+                "Roleplay with an AI waiter, receptionist or driver is stateless: the browser keeps the conversation and sends the whole history each turn, so the backend needs no sessions or database. Cost is capped three ways: at most 8 replies per conversation, 300 characters per message, and an hourly limit per client IP read from Cloudflare's CF-Connecting-IP header.",
+                "Photo-to-lesson turns a picture of a menu, sign or ticket machine into a lesson. The photo is shrunk in the browser, sent to Claude Haiku 5.5, and never stored or logged on the server.",
+                "Sharing with a travel buddy needs no backend at all: a lesson or trip plan is compressed into the link itself, after the #, which browsers never send to the server. Links come from other people, so they're treated as untrusted input: size-capped, and only known fields are rebuilt and validated.",
+                "Trip plans are recomputed, not stored. Only the destination, date and finished situations are saved, and the day-by-day plan is rebuilt from what's left and the days remaining, so skipping a day just spreads the rest out.",
+                "The review deck uses the SM-2 spaced-repetition schedule across every lesson and vocab module, with the items you got wrong last time first. All progress sits behind a small storage interface, so adding accounts later means one new implementation, not touching the UI.",
+                "Every lesson, whether from the prebuilt phrase pool, generated by Claude or shuffled at random, is normalized to the same shape on the backend, and generation uses Anthropic's structured outputs, so the response is schema-validated instead of parsed from free text. If the Claude call fails for any reason, a prebuilt lesson is served instead of an error.",
+                "Both frontend and backend now run self-hosted on Coolify behind a Cloudflare Tunnel. A GitHub Actions workflow runs the backend tests on every push and only triggers the Coolify deploy if they pass.",
             ],
             challenges: [
-                "Render's free tier puts the backend to sleep after inactivity, so the first request after a while took 10-30 seconds and looked like the app had frozen — fixed by detecting the slow initial load and showing an explanatory cold-start message instead of a blank screen.",
-                "Free-text lesson generation takes a few seconds for the Claude call to return, which read as an unresponsive button until a loading state was added to make the wait legible.",
+                "Render's free tier put the backend to sleep after inactivity, so the first request after a while took 10-30 seconds and looked like the app had frozen. It was first handled with a cold-start message, and solved for good by moving to an always-on home server.",
+                "Frontend and backend deploy separately, so a new frontend feature could hit a 404 from an API that hadn't been redeployed yet. Making the backend deploy go through GitHub Actions, with tests first, made it clear what was live and when.",
             ],
         },
     },
