@@ -470,41 +470,58 @@ const rawHobbyProjects = [
         tagline: "I keep clothes split across a few different places — home, a cabin, a place in Spain — and kept " +
             "losing track of what was actually where, so packing for a trip meant either overpacking out of " +
             "uncertainty or discovering once there that the thing I needed was sitting in a different wardrobe " +
-            "entirely. Wherewear tracks inventory location by location and generates an editable packing list per " +
-            "place and season, so packing starts from what you actually own where you actually are instead of " +
-            "guesswork. A shopping list ties into the same system, letting you buy something in one country while " +
-            "tagging it for the wardrobe it's actually meant for, and a receipt-photo importer and product-photo " +
-            "lookup cut down on typing every item in by hand.",
+            "entirely. Wherewear tracks inventory location by location and builds dated packing lists per trip, " +
+            "starting from what you actually own where you're going instead of guesswork. A shopping list ties into " +
+            "the same system, letting you buy something in one country while tagging it for the wardrobe it's " +
+            "actually meant for, and receipt-photo and clothing-photo import cut down on typing every item in by " +
+            "hand. It also works as a Claude connector, so I can just ask Claude what I have in Bergen, have it " +
+            "skip those things in a packing list, or tell it to add a new rain jacket.",
         status: "Live",
-        tags: ["React", "TypeScript", "Java", "Spring Boot", "Firebase", "Google Gemini API", "SerpAPI"],
+        tags: ["React", "TypeScript", "Java", "Spring Boot", "Firebase", "Google Gemini API", "SerpAPI", "MCP",
+            "Docker", "Coolify", "Vercel"],
         githubUrl: "https://github.com/Cecinordahl/wherewear",
-        liveUrl: "https://wherewear.vercel.app",
+        liveUrl: "https://wherewear.cnordahl.com",
         details: {
             summary: "You add locations for each place you keep clothes, log inventory item by item (with an " +
-                "optional brand and photo), then generate an editable packing list per location and season; a " +
-                "shopping list tracks what still needs buying, tagged separately by where to buy it and which " +
-                "wardrobe it's ultimately for.",
+                "optional brand and photo), then make dated packing lists per trip that start from an ever-growing " +
+                "default list for that place and season; a shopping list tracks what still needs buying, tagged " +
+                "separately by where to buy it and which wardrobe it's ultimately for. The same inventory is " +
+                "available to Claude through an MCP connector.",
             highlights: [
-                "Receipt-photo import sends a photo of a shopping receipt to Google's Gemini vision API, which " +
-                "returns a cleaned-up name, category, and optional brand for every purchased item, landing on an " +
-                "editable review screen before anything is actually saved to inventory.",
-                "Product photo lookup searches by text or by an uploaded photo via SerpAPI and lets you save the " +
-                "matched image directly onto an inventory item, instead of hunting one down and uploading it manually.",
+                "The Spring Boot backend exposes an MCP endpoint, so Claude can use the wardrobe as a custom " +
+                "connector: read tools to list locations and items, edit tools to add, update, move and delete them " +
+                "(with delete marked destructive so Claude confirms first), and a guard that rejects categories that " +
+                "don't already exist instead of letting model output create new ones.",
+                "Semantic search lets Claude find items by meaning (\"something warm and smart\", \"rain gear\") in " +
+                "Norwegian or English, using Gemini embeddings. Vectors are synced lazily on each search via a hash " +
+                "of the embedded text, so there's no vector index to run and the normal item-saving code doesn't " +
+                "know search exists.",
+                "An MCP App renders an interactive photo grid of a location's items right inside the Claude chat. " +
+                "The tool result carries only the item list; the grid fetches photos itself through an app-only " +
+                "tool hidden from the model, so images never fill up Claude's context.",
+                "Receipt and photo import send a picture to Google's Gemini vision API, which returns a cleaned-up " +
+                "name, category and brand for each item. Photo import handles one item per photo, saves the photo " +
+                "onto the item, and works through a batch one at a time to stay inside Gemini's free-tier rate " +
+                "limit, all landing on an editable review screen before anything is saved.",
                 "The shopping list groups items by wardrobe destination first, then by where to buy them, since the " +
                 "two are independent — buying something in Norway for the Spain wardrobe is a normal case, not an " +
                 "edge case, and the data model keeps 'where to buy' and 'what it's needed for' as separate fields.",
-                "Render's free backend tier sleeps after inactivity, so the frontend blocks the whole app behind an " +
-                "explicit wake-up check that polls a health endpoint until the backend actually responds, rather than " +
-                "letting a sleeping backend silently fail the first real request.",
-                "Firestore security rules are the actual access-control layer: every document carries a userId, and " +
-                "the rules enforce that a signed-in user can only ever read or write their own documents, matching a " +
-                "single-owner-account GDPR posture rather than relying on the backend alone to check ownership.",
+                "The backend moved off Render's sleeping free tier to a self-hosted Coolify server on an old " +
+                "MacBook, reached through a Cloudflare Tunnel with no open ports at home. It now starts in under " +
+                "four seconds and never sleeps, while the frontend stays on Vercel under a custom domain.",
             ],
             challenges: [
                 "The default Gemini model id was retired mid-project, and once re-pinned to a newer one, Google's " +
                 "newer API-key format silently stopped working with the old `?key=` query-param auth, returning a " +
                 "401 that read like a bad key — fixed by switching to a rolling `-latest` model alias so retirement " +
                 "can't break it again, and moving auth to the `x-goog-api-key` header, which both key formats support.",
+                "The MCP App photo grid never appeared in Claude even though the tool call succeeded. The " +
+                "hand-rolled postMessage client didn't match what the host expected, so I rebuilt the view on the " +
+                "official MCP Apps SDK, bundled inline with no CDN, and added a \"show all\" button that asks for " +
+                "fullscreen, since hosts cap inline height and a 50-item grid got cut off on mobile.",
+                "Claude can't get a Firebase login token, so the MCP endpoint has its own auth: a personal API key " +
+                "in the connector URL, with only its SHA-256 hash stored on the server. The check sits behind a " +
+                "small resolver interface, so moving to OAuth later means swapping one class.",
             ],
         },
     },
