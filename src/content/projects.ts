@@ -87,8 +87,8 @@ const rawHobbyProjects = [
             "you actually have.",
         status: "Planned",
         tags: ["Swift", "SwiftUI", "SwiftData"],
-        // githubUrl: "https://github.com/<you>/<repo>",
-        // liveUrl: "https://<your-live-site>",
+        githubUrl: "https://github.com/Cecinordahl/racket-sport-games-ios",
+        // Repo was created long after the app, so keep the real build dates.
         manualDates: { createdAt: "2025-12-21", pushedAt: "2026-01-04" },
         images: [
             "/images/projects/americano/americano1.png",
