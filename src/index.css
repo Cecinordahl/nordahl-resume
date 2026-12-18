@@ -428,6 +428,24 @@ textarea:focus {
 .status-beta { color: var(--status-beta-fg); background: var(--status-beta-bg); }
 .status-live { color: var(--status-live-fg); background: var(--status-live-bg); }
 
+.project-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 8px;
+}
+.private-repo {
+    margin-right: 10px;
+    padding: 2px 8px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
 .pill-filter {
     cursor: pointer;
     appearance: none;

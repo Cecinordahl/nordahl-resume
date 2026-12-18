@@ -82,12 +82,17 @@ export const ProjectSchema = z.object({
     tagline: nonEmpty,
     status: z.enum(["Planned", "In progress", "Beta", "Live"]),
     githubUrl: z.string().url().optional(),
+    // Shows a "Private repo" tag instead of a GitHub link. Set manualDates too, since dates can't be fetched.
+    privateRepo: z.boolean().optional(),
     liveUrl: z.string().url().optional(),
     tags: z.array(nonEmpty).min(1),
     images: z.array(nonEmpty).optional(),
     details: ProjectDetailsSchema.optional(),
-    // For projects with no GitHub repo to auto-fetch dates from (e.g. an unpublished Xcode app).
+    // For projects whose dates can't be auto-fetched from GitHub (no repo, or a private one).
     manualDates: z.object({ createdAt: isoDate, pushedAt: isoDate }).optional(),
+}).refine((p) => !(p.privateRepo && p.githubUrl), {
+    message: "a private repo can't have a githubUrl, visitors would get a 404",
+    path: ["githubUrl"],
 });
 export type Project = z.infer<typeof ProjectSchema>;
 

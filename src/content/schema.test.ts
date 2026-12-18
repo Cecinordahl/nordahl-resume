@@ -31,6 +31,16 @@ describe("parseContent", () => {
         ).toThrow();
     });
 
+    it("rejects a private repo that still links to GitHub", () => {
+        expect(() =>
+            parseContent(
+                ProjectSchema,
+                [{ name: "X", tagline: "Y", status: "Live", tags: ["React"], privateRepo: true, githubUrl: "https://github.com/a/b" }],
+                "test.ts",
+            ),
+        ).toThrow(/private repo/);
+    });
+
     it("rejects a project status outside the allowed enum", () => {
         expect(() =>
             parseContent(

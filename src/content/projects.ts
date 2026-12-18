@@ -124,7 +124,9 @@ const rawHobbyProjects = [
             "follows the scores on their own phone.",
         status: "In progress",
         tags: ["React", "TypeScript", "Vite", "Firebase", "IndexedDB", "Vitest"],
-        githubUrl: "https://github.com/Cecinordahl/racketsportgames",
+        privateRepo: true,
+        manualDates: { createdAt: "2026-10-08", pushedAt: "2026-10-11" },
+        liveUrl: "https://racketsportgames.cnordahl.com",
         details: {
             summary: "Pick a game mode, add players and courts, and the app generates the schedule, takes scores " +
                 "courtside, and keeps a live leaderboard. Tournaments are stored locally in the browser by default; " +
@@ -147,6 +149,71 @@ const rawHobbyProjects = [
                 "rounds or courts — and only the unplayed rounds are redrawn.",
                 "Derived data like the leaderboard, progress and completion is never stored, only computed from the " +
                 "matches, so it can't drift out of sync with the scores.",
+            ],
+        },
+    },
+    {
+        name: "Group Loop",
+        tagline: "Planning a group trip usually means a long chat thread where a few people decide and everyone else " +
+            "goes along with it. Group Loop makes it easy to have a say: the host adds suggestions and shares a link, " +
+            "and guests pick their name and vote, with no account needed. Votes stay hidden until everyone is done or " +
+            "the host reveals them, so people answer for themselves instead of following the group.",
+        status: "In progress",
+        tags: ["Java", "Spring Boot", "React", "TypeScript", "Firebase", "Resend", "Docker"],
+        privateRepo: true,
+        manualDates: { createdAt: "2026-11-12", pushedAt: "2026-11-13" },
+        details: {
+            summary: "A host creates a trip with a guest list and suggestions, then shares one link. Guests vote, " +
+                "comment and add their own ideas; after the reveal, the results become a day-by-day plan with booking " +
+                "tasks people can claim and a calendar export.",
+            highlights: [
+                "Hidden votes are enforced on the server, not just in the UI: while voting is open, the guest " +
+                "endpoint never loads other guests' votes, and the calendar export stays closed to guests because the " +
+                "status of a suggestion would give the result away.",
+                "Two kinds of login share one API: hosts sign in with Google through Firebase Auth, while guests use " +
+                "the trip's share link plus a session token per device, stored only as a SHA-256 hash.",
+                "The browser never talks to Firestore directly. Security rules deny all client access, and " +
+                "everything goes through the Spring Boot backend.",
+                "Claiming a booking task runs in a Firestore transaction, so two people can't end up booking the " +
+                "same restaurant.",
+                "The trip plan supports drag and drop between days, and every card also has a day dropdown as the " +
+                "reliable option on phones.",
+                "Daily jobs close trips that are over and delete guests' email addresses 30 days after the trip " +
+                "ends, catching up by themselves if a day was missed.",
+            ],
+        },
+    },
+    {
+        name: "Render to Coolify",
+        tagline: "After moving Wherewear's backend by hand from Render to the Coolify server on my old MacBook, I had " +
+            "a long checklist and several more backends to go. This turns the checklist into a tool: a Python CLI " +
+            "that does the API work, and a Claude Code skill that runs it one step at a time, explains the output, " +
+            "and stops for my approval before anything important changes.",
+        status: "Beta",
+        tags: ["Python", "Claude Code", "Coolify", "Render API", "Docker", "Cloudflare"],
+        privateRepo: true,
+        manualDates: { createdAt: "2026-11-07", pushedAt: "2026-11-07" },
+        details: {
+            summary: "It reads a service's setup from Render, checks for blockers, creates the matching app in " +
+                "Coolify, copies the environment variables, deploys, and checks that the app answers. Once the " +
+                "frontend points at the new backend, it can suspend the old Render service.",
+            highlights: [
+                "Every command is a dry run unless you add `--apply`, and there are no delete calls in the code. " +
+                "The old Render service is only suspended, which keeps a way back.",
+                "Secrets stay out of Claude's sight: values go from Render to Coolify in memory, the output shows " +
+                "only names and counts, and remote logs pass through a redactor that masks every value read from Render.",
+                "It stops when something needs a human decision, such as a database, a persistent disk, a cron job " +
+                "or a private repo, instead of trying to work around it.",
+                "The health check tells an answer from the app apart from an answer from the proxy, so a 401 counts " +
+                "as alive, while a 502 points to a wrong port and a 503 to an app that isn't running.",
+                "A read-only smoke test checks that the live frontend's JavaScript uses the new API address, that " +
+                "nothing still points to Render, and that CORS allows the frontend's domain.",
+            ],
+            challenges: [
+                "Coolify reads the Dockerfile path relative to the base directory, which broke the first manual " +
+                "migration with a `backend/backend` path. The script now translates the paths from Render's setup.",
+                "Render provides a `PORT` variable and Coolify doesn't, so the script reads the port from the " +
+                "Dockerfile and sets `PORT` itself when the code depends on it.",
             ],
         },
     },
@@ -226,7 +293,7 @@ const rawHobbyProjects = [
         status: "In progress",
         tags: ["React", "TypeScript", "Spring Boot", "Java"],
         githubUrl: "https://github.com/Cecinordahl/trivia-arena",
-        liveUrl: "https://trivia-arena.onrender.com/",
+        liveUrl: "https://trivia-arena.cnordahl.com",
         details: {
             summary: "A host creates a room, organizes players into teams, and starts the game from a lobby; the board shows 12 categories × 5 point values, and whoever's turn it is picks a question for everyone to answer against a host-configurable countdown.",
             highlights: [
@@ -287,7 +354,8 @@ const rawHobbyProjects = [
         tagline: "Four couples on the same summer trip, arriving on different dates from different cities and staying in a mix of shared and separate places — all the coordinating was happening in a group chat, where details got buried and re-asked constantly. I built a shared trip planner so everyone could see the same itinerary notes, bookings, and schedules in real time and add to them directly, instead of scrolling back through chat history.",
         status: "Live",
         tags: ["React", "Vite", "Firebase", "Tailwind CSS"],
-        githubUrl: "https://github.com/Cecinordahl/braut-og-rose",
+        privateRepo: true,
+        manualDates: { createdAt: "2026-07-07", pushedAt: "2026-07-15" },
         liveUrl: "https://braut-og-rose.vercel.app/",
         images: [
             "/images/projects/braut-og-rose/1.png",
@@ -380,7 +448,8 @@ const rawHobbyProjects = [
         tagline: "I follow teams and athletes across a handful of different sports, and kept having to Google each one separately just to check if they were playing — with so many to track, matches and races were easy to miss entirely. Sportfeed collects them all into one dashboard: search and favorite any team, athlete, or racing series across football, F1, golf, and tennis, and see every upcoming or live event for your favorites merged into a single chronologically sorted list, with anything live pinned to the top.",
         status: "In progress",
         tags: ["React", "TypeScript", "Java", "Spring Boot", "Firebase"],
-        githubUrl: "https://github.com/Cecinordahl/sportfeed",
+        privateRepo: true,
+        manualDates: { createdAt: "2026-07-25", pushedAt: "2026-07-27" },
         // liveUrl omitted: the backend API is deployed on Render, but the frontend dashboard isn't deployed yet (README lists it as "Coming soon").
         details: {
             summary: "You search across sports for teams, athletes, or racing series and add favorites; the dashboard endpoint then merges upcoming and live events for everything you follow into one chronological feed, live events pinned to the top.",
@@ -398,7 +467,8 @@ const rawHobbyProjects = [
         tagline: "I train with Garmin and Runna but kept running into two things they handle badly: neither lets me build a plan around two goals at once — a faster 3K and a faster 10K, together — and if I get sick and pause, the plan just resumes exactly where it left off, with no adjustment for the time off or the fitness dip that follows. Phase Train is my attempt at something that reasons about my actual day-to-day situation — including where I am in my menstrual cycle — instead of handing me a fixed plan. So far that means real session logging, weekly plans, and a genuine pause/resume mechanism: marking yourself sick pauses every future session without touching what's already logged, and marking recovered resumes only from today forward. Dual-goal planning, cycle-phase-aware adjustments, and adapting the plan itself after a break are the next pieces to build.",
         status: "In progress",
         tags: ["Java", "Spring Boot", "PostgreSQL", "React", "TypeScript"],
-        githubUrl: "https://github.com/Cecinordahl/phase-train",
+        privateRepo: true,
+        manualDates: { createdAt: "2026-07-25", pushedAt: "2026-10-11" },
         details: {
             highlights: [
                 "Real server-side session-cookie authentication via Spring Security with CSRF protection, and self-service signup gated behind an email allowlist (defaults to just my own address) so a single-user MVP can't be signed up to by anyone else.",
@@ -414,7 +484,8 @@ const rawHobbyProjects = [
         tagline: "My husband and I play tennis in Oslo, and being originally from rain-soaked Bergen, we'd fallen into the habit of just assuming the weather would hold — until a few bookings got lost to forgetting to check the forecast, or forgetting to cancel in time. One morning he asked if there was a way to get warned before rain wrecked a booking, so I built one that afternoon. Weather or Not watches a shared iCloud calendar of outdoor bookings and checks the forecast at set intervals before each one, sending a Telegram alert the moment rain looks likely enough to be worth cancelling for — with enough notice to still make the cancellation window.",
         status: "Live",
         tags: ["Java", "Spring Boot", "React", "TypeScript", "Firebase", "Telegram Bot API", "Open-Meteo API"],
-        githubUrl: "https://github.com/Cecinordahl/weather-or-not",
+        privateRepo: true,
+        manualDates: { createdAt: "2026-08-08", pushedAt: "2026-08-08" },
         liveUrl: "https://weatherornotgo.vercel.app",
         details: {
             highlights: [

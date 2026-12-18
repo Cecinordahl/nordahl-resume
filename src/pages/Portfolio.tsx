@@ -177,8 +177,8 @@ export default function Portfolio() {
                                 <span className={`status-badge ${statusClass[p.status]}`}>{p.status}</span>
                             </div>
 
-                            {(p.githubUrl || p.liveUrl) && (
-                                <div style={{ marginTop: 8 }}>
+                            {(p.githubUrl || p.liveUrl || p.privateRepo) && (
+                                <div className="project-links">
                                     {p.githubUrl && (
                                         <a
                                             className="icon-link"
@@ -191,6 +191,7 @@ export default function Portfolio() {
                                             <GitHubIcon />
                                         </a>
                                     )}
+                                    {p.privateRepo && <span className="private-repo">Private repo</span>}
                                     {p.liveUrl && (
                                         <a
                                             className="icon-link"
